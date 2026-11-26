@@ -1,0 +1,162 @@
+"""Descriptive metadata for every algorithm: complexity, properties, pseudocode.
+
+Pseudocode line numbers match the ``line=`` arguments used in sorting.py and
+searching.py, so the UI can highlight the line that is currently running.
+"""
+
+from __future__ import annotations
+
+CATALOG = {
+    # ------------------------------------------------------------------ search
+    "linear": {
+        "name": "Linear search",
+        "kind": "search",
+        "summary": "Look at each element in turn until the target turns up or the list ends.",
+        "needs_sorted": False,
+        "best": "O(1)", "average": "O(n)", "worst": "O(n)", "space": "O(1)",
+        "best_when": "The target is the first element.",
+        "worst_when": "The target is last, or not in the list at all.",
+        "space_note": "Only an index variable is needed.",
+        "stable": None, "in_place": True,
+        "pseudocode": [
+            "for i = 0 .. n-1",
+            "  if a[i] == target",
+            "    return i",
+            "return -1   // not found",
+        ],
+    },
+    "binary": {
+        "name": "Binary search",
+        "kind": "search",
+        "summary": "On a sorted list, compare with the middle element and discard the half that cannot hold the target.",
+        "needs_sorted": True,
+        "best": "O(1)", "average": "O(log n)", "worst": "O(log n)", "space": "O(1)",
+        "best_when": "The target is exactly the middle element.",
+        "worst_when": "The target is missing, or found only when one element is left.",
+        "space_note": "The iterative version keeps just lo, hi and mid (a recursive version would use O(log n) stack).",
+        "stable": None, "in_place": True,
+        "pseudocode": [
+            "lo = 0;  hi = n - 1",
+            "while lo <= hi",
+            "  mid = (lo + hi) / 2",
+            "  if a[mid] == target: return mid",
+            "  else if a[mid] < target: lo = mid + 1",
+            "  else: hi = mid - 1",
+            "return -1   // not found",
+        ],
+    },
+    # -------------------------------------------------------------------- sort
+    "bubble": {
+        "name": "Bubble sort",
+        "kind": "sort",
+        "summary": "Repeatedly swap neighbours that are out of order, so the largest value bubbles to the end on each pass.",
+        "best": "O(n)", "average": "O(n²)", "worst": "O(n²)", "space": "O(1)",
+        "best_when": "The array is already sorted: one pass finds no swaps and stops early.",
+        "worst_when": "The array is in reverse order: every pair needs a swap.",
+        "space_note": "Swaps happen in place.",
+        "stable": True, "in_place": True,
+        "pseudocode": [
+            "for pass = 0 .. n-2",
+            "  swapped = false",
+            "  for j = 0 .. n-pass-2",
+            "    if a[j] > a[j+1]",
+            "      swap a[j], a[j+1];  swapped = true",
+            "  a[n-pass-1] is now in place",
+            "  if not swapped: stop early",
+        ],
+    },
+    "selection": {
+        "name": "Selection sort",
+        "kind": "sort",
+        "summary": "Find the smallest remaining value and swap it into the next position of the sorted front.",
+        "best": "O(n²)", "average": "O(n²)", "worst": "O(n²)", "space": "O(1)",
+        "best_when": "Input order does not matter: it always scans the whole unsorted part (but sorted input needs zero swaps).",
+        "worst_when": "Same number of comparisons as every other input; reverse order needs the most swaps.",
+        "space_note": "Swaps happen in place.",
+        "stable": False, "in_place": True,
+        "pseudocode": [
+            "for i = 0 .. n-2",
+            "  min = i",
+            "  for j = i+1 .. n-1",
+            "    if a[j] < a[min]: min = j",
+            "  if min != i: swap a[i], a[min]",
+            "  a[i] is now in place",
+        ],
+    },
+    "insertion": {
+        "name": "Insertion sort",
+        "kind": "sort",
+        "summary": "Grow a sorted prefix by sliding each new element left until it sits in the right spot.",
+        "best": "O(n)", "average": "O(n²)", "worst": "O(n²)", "space": "O(1)",
+        "best_when": "The array is already sorted: each element needs a single comparison.",
+        "worst_when": "The array is in reverse order: each element slides all the way to the front.",
+        "space_note": "Elements shift in place.",
+        "stable": True, "in_place": True,
+        "pseudocode": [
+            "for i = 1 .. n-1",
+            "  j = i",
+            "  while j > 0 and a[j-1] > a[j]",
+            "    swap a[j-1], a[j]",
+            "    j = j - 1",
+            "  a[0..i] is sorted",
+        ],
+    },
+    "merge": {
+        "name": "Merge sort",
+        "kind": "sort",
+        "summary": "Split the array in half, sort each half recursively, then merge the two sorted halves.",
+        "best": "O(n log n)", "average": "O(n log n)", "worst": "O(n log n)", "space": "O(n)",
+        "best_when": "Already-sorted input needs the fewest comparisons (about half of the worst case), but the work is still n log n.",
+        "worst_when": "Halves whose values interleave force the merge to compare until both run out.",
+        "space_note": "Each merge copies its range into a temporary buffer of up to n elements.",
+        "stable": True, "in_place": False,
+        "pseudocode": [
+            "mergeSort(lo, hi)",
+            "  if lo >= hi: return",
+            "  mid = (lo + hi) / 2",
+            "  mergeSort(lo, mid);  mergeSort(mid+1, hi)",
+            "  copy a[lo..hi] into a buffer",
+            "  while both halves have values: take the smaller front value into a[k]",
+            "  copy over whatever is left in either half",
+        ],
+    },
+    "quick": {
+        "name": "Quick sort",
+        "kind": "sort",
+        "summary": "Pick the last element as pivot, move smaller values before it and larger after it, then sort both sides.",
+        "best": "O(n log n)", "average": "O(n log n)", "worst": "O(n²)", "space": "O(log n)",
+        "best_when": "The pivot lands near the middle every time, so each split is balanced.",
+        "worst_when": "The pivot is always the smallest or largest value, as with sorted input and a last-element pivot.",
+        "space_note": "Recursion stack only. This version recurses into the smaller side first, so the stack stays O(log n) even in the worst case (plain recursion can reach O(n)).",
+        "stable": False, "in_place": True,
+        "pseudocode": [
+            "quickSort(lo, hi)",
+            "  if lo >= hi: return",
+            "  pivot = a[hi];  i = lo",
+            "  for j = lo .. hi-1: if a[j] < pivot: swap a[i], a[j];  i++",
+            "  swap a[i], a[hi]   // pivot is now in its final place",
+            "  quickSort(left side);  quickSort(right side)",
+        ],
+    },
+    "heap": {
+        "name": "Heap sort",
+        "kind": "sort",
+        "summary": "Arrange the array as a max-heap, then repeatedly swap the root (largest) to the end and repair the heap.",
+        "best": "O(n log n)", "average": "O(n log n)", "worst": "O(n log n)", "space": "O(1)",
+        "best_when": "Input order barely matters (only an array of all-equal keys is faster, at O(n)).",
+        "worst_when": "Every extraction sifts the root all the way down the heap.",
+        "space_note": "The heap lives inside the array itself.",
+        "stable": False, "in_place": True,
+        "pseudocode": [
+            "build a max-heap from the array",
+            "for end = n-1 down to 1",
+            "  swap a[0], a[end]",
+            "  a[end] is now in place",
+            "  sift a[0] down within a[0..end-1]",
+            "siftDown(i): swap with the larger child while a child is larger",
+        ],
+    },
+}
+
+# Presentation order in the UI.
+ORDER = ["linear", "binary", "bubble", "selection", "insertion", "merge", "quick", "heap"]
